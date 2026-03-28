@@ -6,4 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./activityItem";
+export * from "./activityItemType";
+export * from "./deal";
+export * from "./dealAiFlag";
+export * from "./dealDetail";
+export * from "./dealDetailAiFlag";
+export * from "./dealListResponse";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./kpiSummary";
+export * from "./listDealsAiFlag";
+export * from "./listDealsParams";

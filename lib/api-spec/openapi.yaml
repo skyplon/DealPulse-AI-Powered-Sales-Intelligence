@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: deals
+    description: Deal management operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      summary: List all deals
+      description: Returns all deals with optional filtering
+      parameters:
+        - in: query
+          name: stage
+          schema:
+            type: string
+          required: false
+          description: Filter by deal stage
+        - in: query
+          name: aiFlag
+          schema:
+            type: string
+            enum: [At Risk, Strong, Watch]
+          required: false
+          description: Filter by AI flag
+      responses:
+        "200":
+          description: List of deals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealListResponse"
+  /deals/{id}:
+    get:
+      operationId: getDeal
+      tags: [deals]
+      summary: Get deal by ID
+      description: Returns detailed information for a single deal including AI summary and recommended next actions
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deal details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealDetail"
+        "404":
+          description: Deal not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /kpis:
+    get:
+      operationId: getKpis
+      tags: [deals]
+      summary: Get KPI summary
+      description: Returns aggregated KPI stats for the dashboard top row
+      responses:
+        "200":
+          description: KPI summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KpiSummary"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +100,137 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    Deal:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountName:
+          type: string
+        stage:
+          type: string
+        dealValue:
+          type: number
+        daysInStage:
+          type: integer
+        healthScore:
+          type: integer
+          description: 0-100 health score
+        lastActivity:
+          type: string
+          description: ISO date string of last activity
+        aiFlag:
+          type: string
+          enum: [At Risk, Strong, Watch]
+        owner:
+          type: string
+        closeDate:
+          type: string
+          description: ISO date string of expected close date
+      required:
+        - id
+        - accountName
+        - stage
+        - dealValue
+        - daysInStage
+        - healthScore
+        - lastActivity
+        - aiFlag
+        - owner
+        - closeDate
+    DealListResponse:
+      type: object
+      properties:
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deal"
+        total:
+          type: integer
+      required:
+        - deals
+        - total
+    ActivityItem:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [call, email, meeting]
+        date:
+          type: string
+        description:
+          type: string
+      required:
+        - type
+        - date
+        - description
+    DealDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountName:
+          type: string
+        dealValue:
+          type: number
+        closeDate:
+          type: string
+        owner:
+          type: string
+        stage:
+          type: string
+        healthScore:
+          type: integer
+        aiFlag:
+          type: string
+          enum: [At Risk, Strong, Watch]
+        aiSummary:
+          type: string
+          description: 2-3 sentence AI analysis of deal status based on recent activity
+        recommendedNextAction:
+          type: string
+          description: Bold recommended action with explanation
+        activityTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+          description: Last 4 activities (call, email, meeting)
+      required:
+        - id
+        - accountName
+        - dealValue
+        - closeDate
+        - owner
+        - stage
+        - healthScore
+        - aiFlag
+        - aiSummary
+        - recommendedNextAction
+        - activityTimeline
+    KpiSummary:
+      type: object
+      properties:
+        totalPipeline:
+          type: number
+          description: Total pipeline value in dollars
+        dealsAtRisk:
+          type: integer
+          description: Number of deals flagged At Risk
+        avgDaysToClose:
+          type: number
+          description: Average days to close across all active deals
+        winRate:
+          type: number
+          description: Win rate as a percentage (0-100)
+      required:
+        - totalPipeline
+        - dealsAtRisk
+        - avgDaysToClose
+        - winRate

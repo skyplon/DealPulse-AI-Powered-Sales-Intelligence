@@ -13,7 +13,14 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  DealDetail,
+  DealListResponse,
+  ErrorResponse,
+  HealthStatus,
+  KpiSummary,
+  ListDealsParams,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
 import type { ErrorType } from "../custom-fetch";
@@ -92,6 +99,245 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns all deals with optional filtering
+ * @summary List all deals
+ */
+export const getListDealsUrl = (params?: ListDealsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/deals?${stringifiedParams}`
+    : `/api/deals`;
+};
+
+export const listDeals = async (
+  params?: ListDealsParams,
+  options?: RequestInit,
+): Promise<DealListResponse> => {
+  return customFetch<DealListResponse>(getListDealsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListDealsQueryKey = (params?: ListDealsParams) => {
+  return [`/api/deals`, ...(params ? [params] : [])] as const;
+};
+
+export const getListDealsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listDeals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListDealsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listDeals>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListDealsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listDeals>>> = ({
+    signal,
+  }) => listDeals(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listDeals>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListDealsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listDeals>>
+>;
+export type ListDealsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all deals
+ */
+
+export function useListDeals<
+  TData = Awaited<ReturnType<typeof listDeals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListDealsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listDeals>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListDealsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns detailed information for a single deal including AI summary and recommended next actions
+ * @summary Get deal by ID
+ */
+export const getGetDealUrl = (id: number) => {
+  return `/api/deals/${id}`;
+};
+
+export const getDeal = async (
+  id: number,
+  options?: RequestInit,
+): Promise<DealDetail> => {
+  return customFetch<DealDetail>(getGetDealUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDealQueryKey = (id: number) => {
+  return [`/api/deals/${id}`] as const;
+};
+
+export const getGetDealQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDeal>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getDeal>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDealQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getDeal>>> = ({
+    signal,
+  }) => getDeal(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getDeal>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetDealQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDeal>>
+>;
+export type GetDealQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get deal by ID
+ */
+
+export function useGetDeal<
+  TData = Awaited<ReturnType<typeof getDeal>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getDeal>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDealQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns aggregated KPI stats for the dashboard top row
+ * @summary Get KPI summary
+ */
+export const getGetKpisUrl = () => {
+  return `/api/kpis`;
+};
+
+export const getKpis = async (options?: RequestInit): Promise<KpiSummary> => {
+  return customFetch<KpiSummary>(getGetKpisUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetKpisQueryKey = () => {
+  return [`/api/kpis`] as const;
+};
+
+export const getGetKpisQueryOptions = <
+  TData = Awaited<ReturnType<typeof getKpis>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getKpis>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetKpisQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getKpis>>> = ({
+    signal,
+  }) => getKpis({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getKpis>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetKpisQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getKpis>>
+>;
+export type GetKpisQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get KPI summary
+ */
+
+export function useGetKpis<
+  TData = Awaited<ReturnType<typeof getKpis>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getKpis>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetKpisQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

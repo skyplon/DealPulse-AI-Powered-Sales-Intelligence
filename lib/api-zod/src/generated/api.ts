@@ -14,3 +14,84 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns all deals with optional filtering
+ * @summary List all deals
+ */
+export const ListDealsQueryParams = zod.object({
+  stage: zod.coerce.string().optional().describe("Filter by deal stage"),
+  aiFlag: zod
+    .enum(["At Risk", "Strong", "Watch"])
+    .optional()
+    .describe("Filter by AI flag"),
+});
+
+export const ListDealsResponse = zod.object({
+  deals: zod.array(
+    zod.object({
+      id: zod.number(),
+      accountName: zod.string(),
+      stage: zod.string(),
+      dealValue: zod.number(),
+      daysInStage: zod.number(),
+      healthScore: zod.number().describe("0-100 health score"),
+      lastActivity: zod.string().describe("ISO date string of last activity"),
+      aiFlag: zod.enum(["At Risk", "Strong", "Watch"]),
+      owner: zod.string(),
+      closeDate: zod
+        .string()
+        .describe("ISO date string of expected close date"),
+    }),
+  ),
+  total: zod.number(),
+});
+
+/**
+ * Returns detailed information for a single deal including AI summary and recommended next actions
+ * @summary Get deal by ID
+ */
+export const GetDealParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetDealResponse = zod.object({
+  id: zod.number(),
+  accountName: zod.string(),
+  dealValue: zod.number(),
+  closeDate: zod.string(),
+  owner: zod.string(),
+  stage: zod.string(),
+  healthScore: zod.number(),
+  aiFlag: zod.enum(["At Risk", "Strong", "Watch"]),
+  aiSummary: zod
+    .string()
+    .describe(
+      "2-3 sentence AI analysis of deal status based on recent activity",
+    ),
+  recommendedNextAction: zod
+    .string()
+    .describe("Bold recommended action with explanation"),
+  activityTimeline: zod
+    .array(
+      zod.object({
+        type: zod.enum(["call", "email", "meeting"]),
+        date: zod.string(),
+        description: zod.string(),
+      }),
+    )
+    .describe("Last 4 activities (call, email, meeting)"),
+});
+
+/**
+ * Returns aggregated KPI stats for the dashboard top row
+ * @summary Get KPI summary
+ */
+export const GetKpisResponse = zod.object({
+  totalPipeline: zod.number().describe("Total pipeline value in dollars"),
+  dealsAtRisk: zod.number().describe("Number of deals flagged At Risk"),
+  avgDaysToClose: zod
+    .number()
+    .describe("Average days to close across all active deals"),
+  winRate: zod.number().describe("Win rate as a percentage (0-100)"),
+});

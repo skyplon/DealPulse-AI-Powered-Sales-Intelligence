@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "Smooth sliding animations for the side drawer"
+  "date-fns": "Relative date formatting for activity timeline"
+  "lucide-react": "Rich icon set for UI elements"
+
+images:
+  - path: "artifacts/deal-pulse/public/images/empty-state.png"
+    description: "Abstract 3D geometric shapes representing analytics and data flow in deep navy and vibrant blue, soft studio lighting, clean background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using @workspace/api-client-react for data fetching (useListDeals, useGetDeal, useGetKpis)
+  - Drawer UI is built inline alongside the table to allow continuous interaction

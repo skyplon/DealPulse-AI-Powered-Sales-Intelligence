@@ -8,3 +8,108 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type DealAiFlag = (typeof DealAiFlag)[keyof typeof DealAiFlag];
+
+export const DealAiFlag = {
+  At_Risk: "At Risk",
+  Strong: "Strong",
+  Watch: "Watch",
+} as const;
+
+export interface Deal {
+  id: number;
+  accountName: string;
+  stage: string;
+  dealValue: number;
+  daysInStage: number;
+  /** 0-100 health score */
+  healthScore: number;
+  /** ISO date string of last activity */
+  lastActivity: string;
+  aiFlag: DealAiFlag;
+  owner: string;
+  /** ISO date string of expected close date */
+  closeDate: string;
+}
+
+export interface DealListResponse {
+  deals: Deal[];
+  total: number;
+}
+
+export type ActivityItemType =
+  (typeof ActivityItemType)[keyof typeof ActivityItemType];
+
+export const ActivityItemType = {
+  call: "call",
+  email: "email",
+  meeting: "meeting",
+} as const;
+
+export interface ActivityItem {
+  type: ActivityItemType;
+  date: string;
+  description: string;
+}
+
+export type DealDetailAiFlag =
+  (typeof DealDetailAiFlag)[keyof typeof DealDetailAiFlag];
+
+export const DealDetailAiFlag = {
+  At_Risk: "At Risk",
+  Strong: "Strong",
+  Watch: "Watch",
+} as const;
+
+export interface DealDetail {
+  id: number;
+  accountName: string;
+  dealValue: number;
+  closeDate: string;
+  owner: string;
+  stage: string;
+  healthScore: number;
+  aiFlag: DealDetailAiFlag;
+  /** 2-3 sentence AI analysis of deal status based on recent activity */
+  aiSummary: string;
+  /** Bold recommended action with explanation */
+  recommendedNextAction: string;
+  /** Last 4 activities (call, email, meeting) */
+  activityTimeline: ActivityItem[];
+}
+
+export interface KpiSummary {
+  /** Total pipeline value in dollars */
+  totalPipeline: number;
+  /** Number of deals flagged At Risk */
+  dealsAtRisk: number;
+  /** Average days to close across all active deals */
+  avgDaysToClose: number;
+  /** Win rate as a percentage (0-100) */
+  winRate: number;
+}
+
+export type ListDealsParams = {
+  /**
+   * Filter by deal stage
+   */
+  stage?: string;
+  /**
+   * Filter by AI flag
+   */
+  aiFlag?: ListDealsAiFlag;
+};
+
+export type ListDealsAiFlag =
+  (typeof ListDealsAiFlag)[keyof typeof ListDealsAiFlag];
+
+export const ListDealsAiFlag = {
+  At_Risk: "At Risk",
+  Strong: "Strong",
+  Watch: "Watch",
+} as const;
