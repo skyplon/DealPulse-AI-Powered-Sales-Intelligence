@@ -75,10 +75,3 @@ concept without requiring live API integration.
 3. The app loads with pre-populated sample data — no login required
 
 ---
-
-## Context
-
-Built as part of a Sr. Applied AI Product Manager interview case at Adobe.  
-The exercise: receive a business pain point, define the user and root problem,  
-prioritize MVP features, compose an AI prompt, and ship a working prototype  
-— all within 45 minutes.
